@@ -21,3 +21,16 @@ def test_chain_decorator():
     assert len(CHAINS["test_group"]) == 1
     assert CHAINS["test_group"][0][0] == 1
     assert CHAINS["test_group"][0][1].handle("test") == "test"
+
+
+def test_decorator_registers_instance_not_class():
+    from pytterns.core.decorators import STRATEGIES
+
+    @strategy("reg_group2")
+    class Reg2:
+        def check(self, value):
+            return True
+
+    assert "reg_group2" in STRATEGIES
+    assert len(STRATEGIES["reg_group2"]) == 1
+    assert isinstance(STRATEGIES["reg_group2"][0], Reg2)
