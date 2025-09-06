@@ -1,4 +1,5 @@
 from pytterns.core.loaders import StrategyLoader, ChainLoader
+from pytterns.core.loaders import ObserverLoader
 
 class load:
     @staticmethod
@@ -8,3 +9,7 @@ class load:
     @staticmethod
     def chain(grouper):
         return ChainLoader(grouper)
+
+    @staticmethod
+    def observer(event):
+        return ObserverLoader(event)

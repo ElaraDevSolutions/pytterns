@@ -93,3 +93,34 @@ User authenticated
 User authorized
 Logging request: {'authenticated': True, 'role': 'admin'}
 ```
+
+### Observer
+The Observer pattern lets you register listeners for named events and notify them later.
+
+#### Usage Example
+```
+from pytterns import observer, load
+
+@observer('user.created')
+def send_welcome_email(user_id):
+    print(f"send welcome to {user_id}")
+    return 'email_sent'
+
+@observer('user.created')
+class AuditListener:
+    def update(self, user_id):
+        print(f"audit: created {user_id}")
+        return 'audited'
+
+# Notify all listeners
+results = load.observer('user.created').notify(42)
+# results is a list of (success, value) tuples for each listener
+print(results)  # [(True, 'email_sent'), (True, 'audited')]
+```
+
+#### Behavior Notes
+- Register listeners using `@observer(event)`; you can register plain callables (functions) or classes
+  (the decorator will instantiate the class).
+- `load.observer(event).notify(*args, **kwargs)` calls all listeners in registration order.
+- The `notify` method returns a list of (success, result) tuples. If a listener raised an exception,
+  that entry will be (False, exception) and other listeners will still be called.

@@ -1,5 +1,6 @@
 import inspect
 from pytterns.core.decorators import STRATEGIES, CHAINS
+from pytterns.core.decorators import OBSERVERS
 
 class StrategyLoader:
     def __init__(self, name):
@@ -37,3 +38,35 @@ class ChainLoader:
                 method(*args, **kwargs)
             else:
                 raise TypeError(f"Class '{handler.__class__.__name__}' does not have the 'handle' method.")
+
+
+class ObserverLoader:
+    def __init__(self, event):
+        self.event = event
+        if event not in OBSERVERS:
+            raise ValueError(f"No observers registered for event: {event}")
+        # store the callables/instances
+        self.listeners = OBSERVERS[event]
+
+    def notify(self, *args, **kwargs):
+        """Call all listeners for the event. Collect results and exceptions.
+
+        Returns a list of (success, result_or_exception) tuples where success is True
+        when listener returned normally, False when it raised.
+        """
+        results = []
+        for listener in self.listeners:
+            try:
+                # listener may be a callable or an object with update/notify
+                if callable(listener):
+                    res = listener(*args, **kwargs)
+                else:
+                    method = getattr(listener, "update", None) or getattr(listener, "notify", None)
+                    if callable(method):
+                        res = method(*args, **kwargs)
+                    else:
+                        raise TypeError(f"Observer '{listener.__class__.__name__}' has no 'update' or 'notify' method")
+                results.append((True, res))
+            except Exception as exc:
+                results.append((False, exc))
+        return results
