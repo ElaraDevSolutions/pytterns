@@ -2,7 +2,8 @@ from setuptools import setup
 
 setup(
     name="pytterns",
-    version="0.1.0",
+    # version is managed by setuptools_scm (from git tags)
+    use_scm_version=True,
     author="Marcos Rosa",
     author_email="marcos.cantor@gmail.com",
     description="A library to easily use design patterns with Python",

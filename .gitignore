@@ -172,3 +172,6 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Generated version file from setuptools_scm
+pytterns/_version.py
