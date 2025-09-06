@@ -71,6 +71,24 @@ class ObserverLoader:
                 results.append((False, exc))
         return results
 
+    def unsubscribe(self, listener):
+        """Remove a listener from the event's registry.
+
+        Accepts the exact callable/instance to remove or a class to remove any
+        instance of that class.
+        """
+        lst = OBSERVERS.get(self.event, [])
+        if isinstance(listener, type):
+            # remove instances of this class
+            new = [l for l in lst if not (not callable(l) and isinstance(l, listener))]
+        else:
+            new = [l for l in lst if l is not listener]
+        if new:
+            OBSERVERS[self.event] = new
+        else:
+            # no listeners left: remove the event key
+            OBSERVERS.pop(self.event, None)
+
 
 class FactoryLoader:
     def __init__(self, name):
@@ -80,8 +98,15 @@ class FactoryLoader:
         self.classes = FACTORIES[name]
 
     def create(self, *args, **kwargs):
-        """Create and return the first registered class instance with provided args/kwargs."""
-        cls = self.classes[0]
+        """Create and return a registered class instance.
+
+        By default creates the first registered class. You can specify `index` to
+        choose another registered class.
+        """
+        index = kwargs.pop('index', 0)
+        if not (0 <= index < len(self.classes)):
+            raise IndexError('factory index out of range')
+        cls = self.classes[index]
         return cls(*args, **kwargs)
 
 
@@ -109,3 +134,14 @@ class CommandLoader:
             except Exception as exc:
                 results.append((False, exc))
         return results
+
+    def unregister(self, handler):
+        """Remove a handler from the command registry.
+
+        Accepts the exact callable/instance to remove or a class to remove any instance of that class.
+        """
+        lst = COMMANDS.get(self.name, [])
+        if isinstance(handler, type):
+            COMMANDS[self.name] = [h for h in lst if not (not callable(h) and isinstance(h, handler))]
+        else:
+            COMMANDS[self.name] = [h for h in lst if h is not handler]

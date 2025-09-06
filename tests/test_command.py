@@ -37,3 +37,24 @@ def test_command_function_and_class_handlers():
 def test_command_missing_raises():
     with pytest.raises(ValueError):
         load.command('nope').execute()
+
+
+def test_command_unregister():
+    @command('xx')
+    def a():
+        return 1
+
+    @command('xx')
+    class B:
+        def execute(self):
+            return 2
+
+    loader = load.command('xx')
+    # remove function handler
+    loader.unregister(a)
+    res = loader.execute()
+    assert any(s and r == 2 for s, r in res)
+    # remove class handler by class
+    loader.unregister(B)
+    # now command should be empty and calling execute still returns [] (no handlers)
+    assert load.command('xx').execute() == []

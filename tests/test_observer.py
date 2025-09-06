@@ -59,3 +59,16 @@ def test_listener_exception_is_captured():
 def test_notify_nonexistent_event_raises():
     with pytest.raises(ValueError):
         load.observer('nope')
+
+
+def test_observer_unsubscribe():
+    @observer('tmp')
+    def f(x):
+        return x
+
+    loader = load.observer('tmp')
+    # unsubscribe by function reference
+    loader.unsubscribe(f)
+    # now there should be no listeners
+    with pytest.raises(ValueError):
+        load.observer('tmp')

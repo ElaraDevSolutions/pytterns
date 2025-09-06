@@ -159,3 +159,10 @@ class Loud:
 
 load.command('say').execute('hello')
 ```
+
+## Notes on Factory and Command
+- `FactoryLoader.create(..., index=0)` lets you pick which registered class to instantiate (default 0).
+
+## Observer & Command removal
+- `load.observer('evt').unsubscribe(listener)` removes a listener (pass the exact function or the class to remove its instances).
+- `load.command('name').unregister(handler)` removes a handler (exact callable or class).
