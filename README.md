@@ -188,6 +188,22 @@ pip install -r requirements.txt
 pytest -q
 ```
 
+## Continuous Integration & Automatic Releases
+
+When code is merged into the `main` branch, a GitHub Actions workflow will run the test suite and, if it succeeds, automatically create and push the next patch tag (for example `v0.1.1`). That tag then triggers the existing publish workflow which builds and uploads the package to PyPI.
+
+Behavior details:
+
+- The auto-release workflow looks for the latest tag matching `v*` and increments the patch number. If no tag is found it falls back to `v0.1.0`.
+- The workflow runs tests first; tags are only created when the test job succeeds.
+- The workflow uses the repository's `GITHUB_TOKEN` to create and push the tag. If you need a different behavior (for example signing tags or pushing with a separate deploy key), update the workflow or provide a different secret.
+
+Options if you prefer manual control:
+
+- Disable or edit `.github/workflows/auto-release.yml`.
+- Create and push a tag locally: `git tag -a v0.1.1 -m "v0.1.1" && git push origin v0.1.1`.
+
+
 ## Contributing
 
 Contributions are welcome. Please open an issue for discussion and submit a PR with tests for new behavior. Keep formatting consistent with the project style.
