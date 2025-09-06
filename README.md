@@ -49,7 +49,7 @@ class Authenticator:
     def handle(self, request):
         if not request.get("authenticated", False):
             print("Authentication failed!")
-            return  # Interrompe a cadeia aqui
+            return  # Stops the chain here
         print("User authenticated")
 
 @chain("auth_chain", order=2)
@@ -65,10 +65,10 @@ class Logger:
     def handle(self, request):
         print(f"Logging request: {request}")
 
-# Carregando a cadeia
+# Loading the chain
 auth_chain = load.chain("auth_chain")
 
-# Simulando requisições
+# Simulating requests
 print("=== Request 1 ===")
 auth_chain.handle({"authenticated": False, "role": "admin"})
 
@@ -166,3 +166,32 @@ load.command('say').execute('hello')
 ## Observer & Command removal
 - `load.observer('evt').unsubscribe(listener)` removes a listener (pass the exact function or the class to remove its instances).
 - `load.command('name').unregister(handler)` removes a handler (exact callable or class).
+
+## Quick API reference
+
+- Registration decorators: `strategy`, `chain`, `observer`, `factory`, `command`.
+- Loaders: use `load.strategy(name)`, `load.chain(name)`, `load.observer(event)`, `load.factory(name)`, `load.command(name)` to retrieve registered items.
+
+Common methods:
+
+- `create(*args, index=0, **kwargs)` (factory loader) — instantiate a registered class.
+- `notify(*args, **kwargs)` (observer loader) — call all listeners and return list of (success, result) tuples.
+- `handle(request)` (chain loader) — run the chain handlers in order.
+- `execute(*args, **kwargs)` (command loader) — execute registered command handler(s).
+
+## Running tests
+
+Install test dependencies and run pytest:
+
+```bash
+pip install -r requirements.txt
+pytest -q
+```
+
+## Contributing
+
+Contributions are welcome. Please open an issue for discussion and submit a PR with tests for new behavior. Keep formatting consistent with the project style.
+
+## License
+
+See the `LICENCE` file in the repository for license terms.
