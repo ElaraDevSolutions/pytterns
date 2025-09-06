@@ -34,6 +34,7 @@ jobs:
         if: success()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_PAT: ${{ secrets.RELEASE_PAT }}
         run: |
           set -euo pipefail
           # Fetch tags and find latest v* tag
@@ -48,4 +49,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag -a "$NEW_TAG" -m "Release $NEW_TAG"
-          git push origin "$NEW_TAG"
+          if [ -n "$RELEASE_PAT" ]; then
+            echo "Pushing tag using provided RELEASE_PAT so downstream workflows will be triggered."
+            # Use HTTPS remote with PAT so GitHub treats this as a normal push (which will trigger workflows)
+            git remote set-url origin https://x-access-token:${RELEASE_PAT}@github.com/${GITHUB_REPOSITORY}.git
+            git push origin "$NEW_TAG"
+          else
+            echo "No RELEASE_PAT secret found. Pushing tag with GITHUB_TOKEN will NOT trigger other workflows (by GitHub design)."
+            echo "To enable publish on tag, add a repository secret named RELEASE_PAT with a personal access token (repo scope) and re-run."
+            git push origin "$NEW_TAG"
+          fi

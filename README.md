@@ -203,6 +203,12 @@ Options if you prefer manual control:
 - Disable or edit `.github/workflows/auto-release.yml`.
 - Create and push a tag locally: `git tag -a v0.1.1 -m "v0.1.1" && git push origin v0.1.1`.
 
+Important note about triggering the publish workflow
+
+GitHub prevents workflows triggered by the `GITHUB_TOKEN` from starting other workflows. Because the auto-release workflow creates tags programmatically, pushing tags with the default `GITHUB_TOKEN` will not trigger your `publish.yml` workflow. To allow the auto-release workflow to push tags that start the publish workflow, add a repository secret named `RELEASE_PAT` containing a Personal Access Token with `repo` permissions and keep it secret.
+
+Once `RELEASE_PAT` is set, the auto-release workflow will push tags using that token and the `publish.yml` workflow will run as expected on the new tag.
+
 
 ## Contributing
 
