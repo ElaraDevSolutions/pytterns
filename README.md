@@ -124,3 +124,38 @@ print(results)  # [(True, 'email_sent'), (True, 'audited')]
 - `load.observer(event).notify(*args, **kwargs)` calls all listeners in registration order.
 - The `notify` method returns a list of (success, result) tuples. If a listener raised an exception,
   that entry will be (False, exception) and other listeners will still be called.
+
+### Factory
+Register classes under a factory name and create instances dynamically.
+
+#### Usage Example
+```
+from pytterns import factory, load
+
+@factory('db')
+class MyDB:
+    def __init__(self, dsn):
+        self.dsn = dsn
+
+inst = load.factory('db').create('sqlite:///:memory:')
+print(inst.dsn)
+```
+
+### Command
+Map names to executable handlers (functions or classes with `execute`), and run them via the loader.
+
+#### Usage Example
+```
+from pytterns import command, load
+
+@command('say')
+def say(msg):
+    print(msg)
+
+@command('say')
+class Loud:
+    def execute(self, msg):
+        print(msg.upper())
+
+load.command('say').execute('hello')
+```

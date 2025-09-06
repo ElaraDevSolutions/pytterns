@@ -1,5 +1,5 @@
 import inspect
-from pytterns.core.decorators import STRATEGIES, CHAINS
+from pytterns.core.decorators import STRATEGIES, CHAINS, OBSERVERS, FACTORIES, COMMANDS
 from pytterns.core.decorators import OBSERVERS
 
 class StrategyLoader:
@@ -66,6 +66,45 @@ class ObserverLoader:
                         res = method(*args, **kwargs)
                     else:
                         raise TypeError(f"Observer '{listener.__class__.__name__}' has no 'update' or 'notify' method")
+                results.append((True, res))
+            except Exception as exc:
+                results.append((False, exc))
+        return results
+
+
+class FactoryLoader:
+    def __init__(self, name):
+        self.name = name
+        if name not in FACTORIES:
+            raise ValueError(f"No factory found for: {name}")
+        self.classes = FACTORIES[name]
+
+    def create(self, *args, **kwargs):
+        """Create and return the first registered class instance with provided args/kwargs."""
+        cls = self.classes[0]
+        return cls(*args, **kwargs)
+
+
+class CommandLoader:
+    def __init__(self, name):
+        self.name = name
+        if name not in COMMANDS:
+            raise ValueError(f"No command found for: {name}")
+        self.handlers = COMMANDS[name]
+
+    def execute(self, *args, **kwargs):
+        """Execute all registered handlers for this command. Return list of (success, result)."""
+        results = []
+        for handler in self.handlers:
+            try:
+                if callable(handler):
+                    res = handler(*args, **kwargs)
+                else:
+                    method = getattr(handler, 'execute', None) or getattr(handler, '__call__', None)
+                    if callable(method):
+                        res = method(*args, **kwargs)
+                    else:
+                        raise TypeError(f"Command handler '{handler.__class__.__name__}' has no executable method")
                 results.append((True, res))
             except Exception as exc:
                 results.append((False, exc))

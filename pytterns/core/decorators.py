@@ -1,6 +1,8 @@
 STRATEGIES = {}
 CHAINS = {}
 OBSERVERS = {}
+FACTORIES = {}
+COMMANDS = {}
 
 def strategy(grouper):
     def decorator(cls):
@@ -41,5 +43,36 @@ def observer(event):
             OBSERVERS[event].append(callable_or_cls())
         else:
             OBSERVERS[event].append(callable_or_cls)
+        return callable_or_cls
+    return decorator
+
+
+def factory(name):
+    """Decorator to register a class under a factory name.
+
+    The decorated class is stored (not instantiated). Use `FactoryLoader(name).create(...)`
+    to create instances.
+    """
+    def decorator(cls):
+        if name not in FACTORIES:
+            FACTORIES[name] = []
+        FACTORIES[name].append(cls)
+        return cls
+    return decorator
+
+
+def command(name):
+    """Decorator to register a command handler under a name.
+
+    A handler can be a function (callable) or a class (which will be instantiated).
+    Use `CommandLoader(name).execute(...)` to run the handler.
+    """
+    def decorator(callable_or_cls):
+        if name not in COMMANDS:
+            COMMANDS[name] = []
+        if isinstance(callable_or_cls, type):
+            COMMANDS[name].append(callable_or_cls())
+        else:
+            COMMANDS[name].append(callable_or_cls)
         return callable_or_cls
     return decorator

@@ -1,5 +1,6 @@
 from pytterns.core.loaders import StrategyLoader, ChainLoader
 from pytterns.core.loaders import ObserverLoader
+from pytterns.core.loaders import FactoryLoader, CommandLoader
 
 class load:
     @staticmethod
@@ -13,3 +14,11 @@ class load:
     @staticmethod
     def observer(event):
         return ObserverLoader(event)
+
+    @staticmethod
+    def factory(name):
+        return FactoryLoader(name)
+
+    @staticmethod
+    def command(name):
+        return CommandLoader(name)
