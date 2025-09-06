@@ -203,6 +203,26 @@ Options if you prefer manual control:
 - Disable or edit `.github/workflows/auto-release.yml`.
 - Create and push a tag locally: `git tag -a v0.1.1 -m "v0.1.1" && git push origin v0.1.1`.
 
+Using a Personal Access Token (RELEASE_PAT) to allow automated tag pushes
+
+If you want the workflow to push tags in a way that GitHub treats as a normal user push (so it's allowed by branch protection and triggers any workflows that listen to tag pushes), create a Personal Access Token (PAT) with the `repo` scope and add it as a repository secret named `RELEASE_PAT`.
+
+Steps:
+
+1. Create a PAT:
+
+    - Go to https://github.com/settings/tokens
+    - Click "Generate new token" (classic) or use a fine-grained token with repository write permissions.
+    - Give it a descriptive name (e.g., "pytterns-release-bot"), set the expiration you want, and grant `repo` (or the minimum needed) scopes.
+    - Copy the token (you won't see it again).
+
+2. Add the secret to the repository:
+
+    - On GitHub, open the repository → Settings → Secrets and variables → Actions → New repository secret.
+    - Name it `RELEASE_PAT` and paste the token value.
+
+Once `RELEASE_PAT` is present, the `publish.yml` workflow will use it automatically to push tags and publication will proceed without manual tagging.
+
 
 ## Contributing
 
