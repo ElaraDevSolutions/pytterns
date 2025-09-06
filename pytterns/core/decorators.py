@@ -5,6 +5,17 @@ FACTORIES = {}
 COMMANDS = {}
 
 def strategy(grouper):
+    """Decorator to register a class instance under a strategy group.
+
+    The decorated class is instantiated and appended to `STRATEGIES[grouper]`.
+    Loaders can then lookup the registered strategy instances by group name.
+
+    Example:
+        @strategy('payment')
+        class Credit:
+            def check(...):
+                ...
+    """
     def decorator(cls):
         if grouper not in STRATEGIES:
             STRATEGIES[grouper] = []
@@ -13,6 +24,18 @@ def strategy(grouper):
     return decorator
 
 def chain(grouper, order):
+    """Decorator to register a handler class in an ordered chain.
+
+    The decorator instantiates the provided class and stores a tuple
+    `(order, instance)` under `CHAINS[grouper]`. The list is kept sorted by
+    `order` so chain execution can iterate handlers in the defined order.
+
+    Example:
+        @chain('auth', order=1)
+        class Authenticator:
+            def handle(self, req):
+                ...
+    """
     def decorator(cls):
         if grouper not in CHAINS:
             CHAINS[grouper] = []

@@ -3,13 +3,25 @@ from pytterns.core.decorators import STRATEGIES, CHAINS, OBSERVERS, FACTORIES, C
 from pytterns.core.decorators import OBSERVERS
 
 class StrategyLoader:
+    """Lookup and apply registered strategies by group name.
+
+    The loader exposes any method name as a filter via `__getattr__`. When a
+    filter is called, each registered strategy instance will be checked: if the
+    strategy exposes only one public method the loader calls it and returns its
+    result directly; otherwise the loader will call the filter method and
+    return the first strategy instance for which the filter returns truthy.
+    """
     def __init__(self, name):
         self.name = name
         if name not in STRATEGIES:
             raise ValueError(f"No strategy found for strategy: {name}")
 
     def __getattr__(self, filter_method):
-        """Allows you to call any method as a filter"""
+        """Allows you to call any method as a filter.
+
+        Example:
+            load.strategy('payment').check('credit_card')
+        """
         def filter_strategy(*args, **kwargs):
             for strategy in STRATEGIES[self.name]:
                 methods = [name for name, func in inspect.getmembers(strategy, predicate=inspect.ismethod)
@@ -25,6 +37,12 @@ class StrategyLoader:
 
 class ChainLoader:
     def __init__(self, name):
+        """Load an ordered chain of handlers by name.
+
+        Raises ValueError if the chain does not exist. The handlers are stored
+        in the order defined by the decorators (the list is already sorted by
+        `order` in the decorator).
+        """
         self.name = name
         if name not in CHAINS:
             raise ValueError(f"No chain found for: {name}")
@@ -32,6 +50,10 @@ class ChainLoader:
         self.handlers = [handler for _, handler in CHAINS[name]]
 
     def handle(self, *args, **kwargs):
+        """Execute `handle` on every handler in the chain.
+
+        Raises TypeError when a handler does not implement `handle`.
+        """
         for handler in self.handlers:
             method = getattr(handler, "handle", None)
             if callable(method):
